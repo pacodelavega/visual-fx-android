@@ -1,0 +1,26 @@
+uniform float2 uResolution;
+uniform float  uAngleRad;   // Driven by rotary crown or wrist angle
+uniform half3  uAccent;     // e.g. brushed champagne (0.94, 0.84, 0.62) or ice silver (0.82, 0.90, 1.0)
+uniform float  uEnergy;     // 0.0 (idle) .. 1.0 (active rotary/tilt burst)
+
+half4 main(float2 fragCoord) {
+    float2 uv = fragCoord / max(uResolution, float2(1.0));
+    float2 p = (uv - 0.5) * 2.0; // -1..1 circle space
+    float r = length(p);
+
+    // Thin precision ring near the bezel, fading to true #000000 at r >= 0.985
+    float ring = smoothstep(0.84, 0.945, r) * (1.0 - smoothstep(0.955, 0.99, r));
+
+    // Angular distance to current rotary/light angle (shortest arc)
+    float theta = atan(p.y, p.x);
+    float diff = abs(atan(sin(theta - uAngleRad), cos(theta - uAngleRad)));
+    half glint = half(exp(-diff * diff * 7.5));
+
+    // Subtle secondary opposite reflection (optical crystal bounce)
+    float oppDiff = abs(atan(sin(theta - uAngleRad - 3.1415926), cos(theta - uAngleRad - 3.1415926)));
+    half bounce = half(exp(-oppDiff * oppDiff * 14.0)) * half(0.28);
+
+    half intensity = half(ring) * (glint + bounce) * half(0.18 + 0.52 * uEnergy);
+    half3 rgb = uAccent * intensity;
+    return half4(rgb, intensity);
+}

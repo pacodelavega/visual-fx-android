@@ -1,0 +1,30 @@
+uniform float2 uResolution;
+uniform float2 uTilt;
+uniform half3  uBaseColor;  // e.g. dark titanium (0.11, 0.12, 0.14)
+uniform half3  uHighlight;  // e.g. cool silver (0.78, 0.82, 0.88)
+
+half hash11(float p) {
+    p = fract(p * 0.1031);
+    p *= p + 33.33;
+    p *= p + p;
+    return half(fract(p));
+}
+
+half4 main(float2 fragCoord) {
+    float2 uv = fragCoord / max(uResolution, float2(1.0));
+    float2 p = uv - 0.5;
+
+    // Fine horizontal brush striations (1px vertical variation, smooth horizontally)
+    float streakCoord = fragCoord.y * 0.85 + sin(fragCoord.x * 0.015) * 0.35;
+    half brush = (hash11(floor(streakCoord)) - half(0.5)) * half(0.045);
+
+    // Radial anisotropic sheen shifting with tilt
+    float angle = atan(p.y - uTilt.y * 0.18, p.x - uTilt.x * 0.18);
+    half aniso = half(pow(abs(cos(angle * 2.0 + 0.6)), 3.0)) * half(0.14);
+
+    // Soft top-left overhead falloff
+    half grad = half(clamp(0.65 - length(p - float2(-0.22 + uTilt.x * 0.15, -0.25 + uTilt.y * 0.15)), 0.0, 1.0)) * half(0.12);
+
+    half3 color = uBaseColor + uHighlight * (aniso + grad) + half3(brush);
+    return half4(clamp(color, half(0.0), half(1.0)), half(1.0));
+}

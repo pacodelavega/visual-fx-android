@@ -1,0 +1,22 @@
+uniform float2 uResolution;
+uniform float2 uFocus;      // 0..1 normalized light center (e.g. 0.5 + uTilt * 0.12)
+uniform half3  uCoreColor;  // warm charcoal / obsidian / deep indigo
+uniform half3  uEdgeColor;  // deeper vignette tone
+uniform float  uGrain;      // 0.015..0.025 prevents 8-bit gradient banding
+
+half hash12(float2 p) {
+    float3 p3 = fract(float3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return half(fract((p3.x + p3.y) * p3.z));
+}
+
+half4 main(float2 fragCoord) {
+    float2 uv = fragCoord / max(uResolution, float2(1.0));
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
+    float2 d = (uv - uFocus) * float2(aspect, 1.0);
+    half t = half(smoothstep(0.0, 0.95, length(d)));
+
+    half3 col = mix(uCoreColor, uEdgeColor, t);
+    half dither = (hash12(floor(fragCoord)) - half(0.5)) * half(uGrain);
+    return half4(clamp(col + half3(dither), half(0.0), half(1.0)), half(1.0));
+}

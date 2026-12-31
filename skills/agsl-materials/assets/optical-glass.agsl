@@ -1,0 +1,23 @@
+uniform shader content;
+uniform float2 uResolution;
+uniform float2 uTilt;
+uniform float  uRefractionPx; // 2.0..6.0 px max to keep text readable
+
+half4 main(float2 fragCoord) {
+    float2 uv = fragCoord / max(uResolution, float2(1.0));
+    float2 fromCenter = uv - 0.5;
+    float edgeMask = smoothstep(0.32, 0.50, max(abs(fromCenter.x), abs(fromCenter.y)));
+
+    // Push sample coordinate slightly inward along edge normal
+    float2 offset = normalize(fromCenter + float2(0.0001)) * edgeMask * uRefractionPx;
+    float2 samplePos = clamp(fragCoord - offset, float2(0.0), uResolution - float2(1.0));
+
+    half4 base = content.eval(samplePos);
+
+    // Subtle directional rim reflection
+    float2 lightDir = normalize(float2(-0.65 + uTilt.x * 0.5, -0.75 + uTilt.y * 0.5));
+    half rimLight = half(edgeMask * clamp(dot(normalize(fromCenter + float2(0.0001)), lightDir), 0.0, 1.0)) * half(0.22);
+
+    half3 rgb = base.rgb + half3(rimLight) * base.a;
+    return half4(rgb, base.a);
+}

@@ -1,0 +1,36 @@
+uniform float2 uResolution;
+uniform float2 uTilt;       // normalized -1..1
+uniform half3  uTint;       // e.g. warm gold (0.96, 0.85, 0.56) or cool silver (0.86, 0.91, 0.98)
+uniform float  uIntensity;  // 0.0..0.38 recommended (keep restrained)
+uniform float  uGrain;      // 0.0..0.035
+
+half hash12(float2 p) {
+    float3 p3 = fract(float3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return half(fract((p3.x + p3.y) * p3.z));
+}
+
+half4 main(float2 fragCoord) {
+    float2 uv = fragCoord / max(uResolution, float2(1.0));
+    float2 centered = uv - 0.5;
+
+    // Directional band sweeping across surface as device tilts
+    float2 lightDir = normalize(float2(0.72 + uTilt.x * 0.65, -0.58 + uTilt.y * 0.65));
+    float bandPos = dot(centered, lightDir) - (uTilt.x * 0.28 - uTilt.y * 0.22);
+
+    // Narrow primary specular + broader satin halo
+    half primary = half(exp(-bandPos * bandPos * 38.0));
+    half satin   = half(exp(-bandPos * bandPos * 6.5)) * half(0.35);
+
+    // Subtle edge Fresnel lift along top-left rim reacting to tilt
+    float2 edgeDist = min(uv, 1.0 - uv);
+    float border = 1.0 - smoothstep(0.0, 0.045, min(edgeDist.x, edgeDist.y));
+    half rim = half(border * clamp(0.45 + dot(centered, -lightDir), 0.0, 1.0)) * half(0.28);
+
+    // Subtle micro-grain to kill color banding and feel physical
+    half grain = (hash12(floor(fragCoord)) - half(0.5)) * half(uGrain);
+
+    half sheen = clamp((primary * half(0.85) + satin + rim) * half(uIntensity) + grain, half(0.0), half(0.65));
+    half3 rgb = uTint * sheen;
+    return half4(rgb, sheen);
+}

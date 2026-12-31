@@ -1,0 +1,33 @@
+{
+  "name": "visual-fx-android",
+  "version": "0.4.0",
+  "description": "15 skills for adaptive Android and Wear OS UI, Material 3 Expressive, shader selection, AGSL, motion and haptics.",
+  "author": {
+    "name": "pacodelavega",
+    "url": "https://github.com/pacodelavega"
+  },
+  "homepage": "https://github.com/pacodelavega/visual-fx-android",
+  "repository": "https://github.com/pacodelavega/visual-fx-android",
+  "license": "Apache-2.0",
+  "keywords": [
+    "android",
+    "wear-os",
+    "ui",
+    "visual-effects",
+    "graphics",
+    "liquid-glass",
+    "3d-tilt",
+    "gyroscope",
+    "accelerometer",
+    "shaders",
+    "agsl",
+    "jetpack-compose",
+    "animations",
+    "haptics",
+    "wear-compose",
+    "material3",
+    "ui-generation",
+    "material3-expressive",
+    "adaptive-layouts"
+  ]
+}

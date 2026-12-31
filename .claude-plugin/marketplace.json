@@ -1,0 +1,14 @@
+{
+  "name": "pacodelavega-android",
+  "owner": {
+    "name": "pacodelavega"
+  },
+  "plugins": [
+    {
+      "name": "visual-fx-android",
+      "source": "./",
+      "description": "Build adaptive Android and Wear OS screens and choose visual effects for Compose and Views."
+    }
+  ],
+  "description": "Jetpack Compose and graphics tools for Android and Wear OS."
+}

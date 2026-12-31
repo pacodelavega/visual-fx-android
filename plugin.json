@@ -1,0 +1,41 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "visual-fx-android",
+  "displayName": "Visual FX for Android",
+  "version": "0.4.0",
+  "description": "15 skills for adaptive Android and Wear OS UI, Material 3 Expressive, shader selection, AGSL, motion and haptics.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Build an adaptive Material 3 settings screen for phones and tablets. Verify large text and window resizing.",
+    "Choose and implement a glass effect for a scrolling toolbar. Keep icons sharp and support older devices.",
+    "Build a Wear OS settings list with Wear Compose Material 3. Check small round screens and larger font scales."
+  ],
+  "author": {
+    "name": "pacodelavega",
+    "url": "https://github.com/pacodelavega"
+  },
+  "homepage": "https://github.com/pacodelavega/visual-fx-android",
+  "repository": "https://github.com/pacodelavega/visual-fx-android",
+  "license": "Apache-2.0",
+  "keywords": [
+    "android",
+    "wear-os",
+    "ui",
+    "visual-effects",
+    "graphics",
+    "liquid-glass",
+    "3d-tilt",
+    "gyroscope",
+    "accelerometer",
+    "shaders",
+    "agsl",
+    "jetpack-compose",
+    "animations",
+    "haptics",
+    "wear-compose",
+    "material3",
+    "ui-generation",
+    "material3-expressive",
+    "adaptive-layouts"
+  ]
+}
